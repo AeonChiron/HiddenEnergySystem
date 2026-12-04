@@ -248,6 +248,12 @@ export function crossTo(ctx, dest, old, slot, buf, gin, gout, now = ctx.currentT
   return { slot, startAt: start - offset, T, ...v };
 }
 
+// Seconds into `slot` right now, or null when that song isn't the one audibly playing.
+export function musicPos(slot) {
+  if (!ctx || !cur || cur.slot !== slot || ctx.state !== 'running' || held) return null;
+  return ctx.currentTime - cur.startAt;
+}
+
 // --- Landing the picture on the bars ------------------------------------------
 // Which beat in beats.json is the first downbeat (the kick that starts a bar),
 // measured from each song's low end. Bars are 4 beats.
@@ -268,6 +274,73 @@ export function msToBar(slot, minMs = 0, every = 4) {
     }
   }
   return null;
+}
+
+// --- Narration (Seed, Dec 4) ---------------------------------------------------
+// Seed's ElevenLabs voice, one short clip per line of on-screen text (public/voice,
+// cut from the full read; list in voice.json). Clips play one after another, never
+// on top of each other: a clip asked for while one is still talking starts a beat
+// after it. The music dips gently under the voice. Pause and Mute cover it too,
+// since it runs on the same audio clock and output.
+const VOICE_GAP = 0.15;
+const vbase = () => (base() || '').replace(/music\/$/, 'voice/');
+const vbytes = {}, vbufs = {};
+let vlist = null, vEnd = 0;
+const vsrcs = new Set();
+function vfetch(id) {
+  if (!(id in vbytes)) vbytes[id] = fetchFrom(`${vbase()}${id}.mp3`).catch(() => { delete vbytes[id]; return null; });
+  return vbytes[id];
+}
+function fetchFrom(url, tries = 3) {
+  return fetch(url).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+    .catch((e) => (tries > 1 ? new Promise((res) => setTimeout(res, 1500)).then(() => fetchFrom(url, tries - 1)) : Promise.reject(e)));
+}
+function vload(id) {
+  if (!(id in vbufs)) vbufs[id] = vfetch(id).then((b) => b && new Promise((res, rej) => ctx.decodeAudioData(b.slice(0), res, rej))).catch(() => null)
+    .then((buf) => { if (!buf) delete vbufs[id]; return buf; });
+  return vbufs[id];
+}
+// Download every clip in show order (small: about 2.5 MB in all) after the songs have started loading.
+export function preloadVoice() {
+  if (!ensure() || vlist) return;
+  vlist = fetchFrom(`${vbase()}voice.json`).then((b) => JSON.parse(new TextDecoder().decode(b))).catch(() => ({}));
+  vlist.then(async (m) => { for (const id of Object.keys(m)) await vload(id); });
+}
+export function playVoice(id) {
+  if (!ensure() || !vlist) return;
+  vload(id).then((buf) => {
+    if (!buf || ctx.state !== 'running') return;
+    const at = Math.max(ctx.currentTime + 0.02, vEnd + VOICE_GAP);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(out);
+    src.start(at);
+    vEnd = at + buf.duration;
+    globalThis.HE_VOICE_LOG?.push({ id, at, d: buf.duration }); // tests read this
+    vsrcs.add(src);
+    src.onended = () => vsrcs.delete(src);
+    // Dip the music under the voice, then let it swell back.
+    const g = duck.gain;
+    g.cancelScheduledValues(at - 0.2);
+    g.setValueAtTime(g.value, Math.max(ctx.currentTime, at - 0.2));
+    g.linearRampToValueAtTime(0.62, at);
+    g.setValueAtTime(0.62, vEnd);
+    g.linearRampToValueAtTime(1, vEnd + 0.6);
+  });
+}
+// Milliseconds of narration still to come (0 when silent or the audio is locked).
+// A clip asked for but still downloading doesn't count.
+export function voiceLeftMs() {
+  if (!ctx || ctx.state !== 'running') return 0;
+  return Math.max(0, (vEnd - ctx.currentTime) * 1000);
+}
+export function stopVoice() {
+  if (!ctx) return;
+  for (const src of vsrcs) { try { src.stop(); } catch {} }
+  vsrcs.clear();
+  vEnd = 0;
+  const g = duck.gain, t = ctx.currentTime;
+  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(1, t + 0.4);
 }
 
 // Sidechain: sound effects push the music down for a moment so they read

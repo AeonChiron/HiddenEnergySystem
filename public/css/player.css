@@ -251,6 +251,12 @@ html, .casino, .chipbar button { touch-action: manipulation; } /* no double-tap 
 /* Hint reminder */
 .hint-tip { margin: 0; text-align: center; font-weight: 800; font-size: 15px; color: #8a5f12; max-height: 0; opacity: 0; overflow: hidden; transition: max-height .35s var(--ease-out), opacity .3s; }
 .hint-tip.on { max-height: 2em; opacity: 1; }
+/* Halfway hint reminder (Seed, Dec 4) */
+.hint-remind { display: flex; align-items: center; gap: 10px; width: 100%; margin: 4px 0 0; padding: 12px 14px; border: 2px solid var(--ochre); border-radius: 16px; background: #fdf3dc; color: #6b4a0e; font: inherit; font-size: 15px; font-weight: 700; text-align: left; animation: remind-in .5s .4s var(--spring-pop) both, hint-nudge 1.6s 1s ease-in-out infinite; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.hint-remind svg { flex: none; width: 22px; height: 22px; }
+.hint-remind b { color: #8a5f12; white-space: nowrap; }
+@keyframes remind-in { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hint-remind { animation: none; } }
 .btn.hint.nudge { border-color: var(--ochre) !important; background: #fdf3dc; animation: hint-nudge 1.6s ease-in-out infinite; }
 @keyframes hint-nudge { 0%, 100% { box-shadow: 0 0 0 0 rgb(211 155 46 / 0); } 50% { box-shadow: 0 0 0 7px rgb(211 155 46 / .28); } }
 @media (prefers-reduced-motion: reduce) { .btn.hint.nudge, .casino.pop { animation: none; } }

@@ -137,7 +137,7 @@ export const zoneEl = (id, scope = document) => scope.querySelector(`#z-${id}`);
 // "How to play" cutscene: one beat per rule, side by side. The camera visits
 // each beat; its caption rolls in, holds, and rolls off before the next move.
 export const HOWTO_BEATS = [
-  { lines: ['Three rounds of questions.', 'Answer on your phone. Most money wins.'], vis: 'three' },
+  { lines: ['Three rounds of questions.', 'Answer on your phone. The player with the most money wins.'], vis: 'three' },
   { lines: ['You start with $100,000.', 'Bet on each answer. Tap \u00d72 to double your bet.'], vis: 'chips' },
   { lines: ['Get 3 answers right in a row, with a bet on each,', 'and you win a $100,000 bonus.'], vis: 'streak' },
   { lines: ['You get two hints for the whole game.', 'Only you can see them.'], vis: 'hints' },
