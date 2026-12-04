@@ -428,7 +428,8 @@ export function mountHost(root, opts = {}) {
     for (let k = i; k >= 0; k--) {
       const s = steps[k];
       if (s.type === 'roundIntro') return `round${s.round}`;
-      if (s.type === 'bonusIntro' || s.type === 'podium') return 'bonus';
+      if (s.type === 'podium') return 'winners';
+      if (s.type === 'bonusIntro') return 'bonus';
       if (s.type === 'howto') return 'howto';
       if (s.type === 'lobby') return 'lobby';
     }
@@ -808,6 +809,8 @@ export function mountHost(root, opts = {}) {
     stage(step, { name: 'podium' });
     hud();
     const list = await getStandings('final');
+    // Seed (Dec 4): the winners' music starts with third place and builds all the way up.
+    playMusic('winners');
     const el = live('podium');
     await cam.fly(frameOf('podium', 0));
     const spot = el.querySelector('.spot');
@@ -848,9 +851,6 @@ export function mountHost(root, opts = {}) {
     }
     if (list[0]) {
       await spotlight(list[0], 'And the winner is', false);
-      // The fanfare's first hit is the reveal: wait for the beat it lands on.
-      const toBeat = await playMusic('winners');
-      if (toBeat > 0.05) await wait(toBeat * 1000 * SPEED - 30);
       spot.querySelector('.spot-name').innerHTML = `<i style="--c:${list[0].color}"></i>${esc(list[0].name)}`;
       spot.classList.add('named');
       confetti($('#confetti', root), { duration: 6000 / SPEED });
@@ -858,7 +858,7 @@ export function mountHost(root, opts = {}) {
       spot.className = 'spot';
       await wait(500);
       el.querySelector('.s1').classList.add('up');
-    } else playMusic('winners');
+    }
     await waitNext('Back to the start', 14000);
   }
 

@@ -137,7 +137,7 @@ export const QUESTIONS = [
     prompt: 'What exactly is ketosis?',
     options: [
       { letter: 'A', text: 'When your body turns fat into an alternative fuel called ketones.', scene: 'fatToKetones' },
-      { letter: 'B', text: 'A broken nose.', scene: 'brokenNose' },
+      { letter: 'B', text: 'Eating a whole stick of butter.', scene: 'fatReserves' },
       { letter: 'C', text: 'A very bad flu.', scene: 'butterScale' },
       { letter: 'D', text: 'All of the above.', all: true },
     ],
