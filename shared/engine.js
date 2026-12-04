@@ -20,6 +20,13 @@ const BLOCKED = /(fuck|shit|bitch|cunt|nigg|fag|dick|cock|pussy|whore|slut|rape|
 
 const qByN = new Map(QUESTIONS.map((q) => [q.n, q]));
 
+// TEMP for rehearsals (Seed, Dec 4). Delete this block and the lines marked TEMP for the final cut.
+// Classroom mode only: once the first real player joins, 5 practice players quietly join too
+// (they answer as soon as every real player has), and hints never run out.
+const TEMP_PRACTICE_PLAYERS = 5;
+const TEMP_UNLIMITED_HINTS = true;
+const TEMP_PRACTICE_NAMES = ['Maya', 'Jordan', 'Liam', 'Sofia', 'Ethan', 'Ava', 'Noah', 'Zara'];
+
 function cleanName(raw) {
   let s = String(raw ?? '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim();
   s = Array.from(s).slice(0, 16).join('');
@@ -33,6 +40,7 @@ export class Hub {
     this.clearTimeout = opts.clearTimeout || ((t) => clearTimeout(t));
     this.random = opts.random || Math.random;
     this.answerMs = (opts.answerSeconds ?? ANSWER_SECONDS) * 1000;
+    this.practice = !!opts.practice; // TEMP: classroom rehearsal helpers (server turns them on)
     this.rushBots = !!opts.rushBots; // demo: once every real player has answered, bots answer at once
     this.rooms = new Map();          // code -> Room
     this.meta = new Map();           // conn -> { room, role, playerId }
@@ -133,7 +141,7 @@ export class Hub {
       mode: room.mode,
       stage: room.stage,
       results: room.results,
-      open: room.open ? { n: room.open.n, remaining: this.remaining(room), total: this.answerMs } : null,
+      open: room.open ? { n: room.open.n, remaining: this.remaining(room), total: room.open.ms } : null,
       serverNow: this.now(),
     };
   }
@@ -214,6 +222,11 @@ export class Hub {
     this.meta.set(conn, { room: room.code, role: 'player', playerId: p.id });
     this.welcome(room, p, false);
     this.sendPlayers(room, p.id);
+    // TEMP: practice players arrive with the first real player in a classroom game.
+    if (this.practice && TEMP_PRACTICE_PLAYERS && room.mode === 'classroom' && !room.practice && ![...room.players.values()].some((x) => x.bot)) {
+      room.practice = true;
+      this.addBots(room, TEMP_PRACTICE_PLAYERS, TEMP_PRACTICE_NAMES);
+    }
   }
 
   makePlayer(room, name, bot) {
@@ -278,8 +291,10 @@ export class Hub {
     }
     // What everyone had before this question, so Back can undo it.
     room.snaps[n] = new Map([...room.players.values()].map((p) => [p.id, { score: p.score, streak: p.streak, hintsLeft: p.hintsLeft, hinted: [...p.hintedOn] }]));
-    const deadline = this.now() + this.answerMs;
-    room.open = { n, deadline, timer: this.setTimeout(() => this.closeQuestion(room), this.answerMs + CLOSE_GRACE_MS) };
+    // Seed (Dec 4): the last question (the bonus) gets 30 s instead of 20.
+    const ms = q.kind === 'number' ? this.answerMs * 1.5 : this.answerMs;
+    const deadline = this.now() + ms;
+    room.open = { n, deadline, ms, timer: this.setTimeout(() => this.closeQuestion(room), ms + CLOSE_GRACE_MS) };
     room.stage = { name: 'decision', n, round: q.round };
     for (const p of room.players.values()) if (p.conn) p.conn.send(this.openForPlayer(room, p));
     if (room.host) room.host.send(this.openForHost(room));
@@ -316,7 +331,7 @@ export class Hub {
   }
 
   openForHost(room) {
-    return { t: 'opened', n: room.open.n, remaining: this.remaining(room), total: this.answerMs, serverNow: this.now() };
+    return { t: 'opened', n: room.open.n, remaining: this.remaining(room), total: room.open.ms, serverNow: this.now() };
   }
 
   openForPlayer(room, p) {
@@ -325,7 +340,7 @@ export class Hub {
     return {
       t: 'open',
       question: publicQuestion(q),
-      remaining: this.remaining(room), total: this.answerMs,
+      remaining: this.remaining(room), total: room.open.ms,
       hintsLeft: p.hintsLeft,
       hint: p.hintedOn.has(q.n) ? q.hint : null,
       locked: a ? a.value : null,
@@ -347,7 +362,7 @@ export class Hub {
     } else if (!q.options.some((o) => o.letter === v)) return;
     const b = q.kind === 'number' ? 0 : Number(bet) || 0;
     if (b && !betOptions(p.score, q.round).includes(b)) return p.conn?.send({ t: 'bet:error', message: "That bet isn't available. Pick another amount." });
-    p.answers[q.n] = { value: v, bet: b, at: this.now() - (room.open.deadline - this.answerMs) };
+    p.answers[q.n] = { value: v, bet: b, at: this.now() - (room.open.deadline - room.open.ms) };
     p.conn?.send({ t: 'locked', n: q.n, value: v, bet: b });
     this.sendProgress(room);
     this.checkAllIn(room);
@@ -359,8 +374,9 @@ export class Hub {
     if (!q.hint) return p.conn?.send({ t: 'hint:error', message: 'No hint for this one.' });
     if (p.answers[q.n]) return p.conn?.send({ t: 'hint:error', message: "You've already locked in." });
     if (p.hintedOn.has(q.n)) return p.conn?.send({ t: 'hint', n: q.n, text: q.hint, hintsLeft: p.hintsLeft });
-    if (p.hintsLeft <= 0) return p.conn?.send({ t: 'hint:error', message: 'No hints left.' });
-    p.hintsLeft -= 1;
+    const unlimited = this.practice && TEMP_UNLIMITED_HINTS && room.mode === 'classroom'; // TEMP
+    if (p.hintsLeft <= 0 && !unlimited) return p.conn?.send({ t: 'hint:error', message: 'No hints left.' });
+    if (!unlimited) p.hintsLeft -= 1;
     p.hintedOn.add(q.n);
     p.conn?.send({ t: 'hint', n: q.n, text: q.hint, hintsLeft: p.hintsLeft });
   }
@@ -382,7 +398,7 @@ export class Hub {
     const active = this.activePlayers(room);
     if (active.length === 0) return;
     const humans = active.filter((p) => !p.bot);
-    if (this.rushBots && humans.length && humans.every((p) => p.answers[room.open.n])) {
+    if ((this.rushBots || room.practice /* TEMP */) && humans.length && humans.every((p) => p.answers[room.open.n])) {
       const q = qByN.get(room.open.n);
       active.filter((p) => p.bot && !p.answers[q.n]).forEach((p) => this.botAnswer(room, p, q));
     }
@@ -508,9 +524,9 @@ export class Hub {
   }
 
   // ---------- bots (practice / rehearsal) ----------
-  addBots(room, n) {
+  addBots(room, n, names = BOT_NAMES) {
     const used = new Set([...room.players.values()].map((p) => p.name));
-    const pool = BOT_NAMES.filter((x) => !used.has(x));
+    const pool = names.filter((x) => !used.has(x));
     for (let i = 0; i < n; i++) {
       const name = pool.length ? pool.splice(Math.floor(this.random() * pool.length), 1)[0] : `Bot ${room.order + 1}`;
       const p = this.makePlayer(room, name, true);

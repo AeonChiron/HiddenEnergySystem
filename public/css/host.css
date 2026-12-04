@@ -79,7 +79,7 @@
 
 /* ---------- multiple choice ---------- */
 .mc { position: relative; width: 100%; height: 100%; }
-.q-title { font-size: 66px; line-height: 1.02; letter-spacing: -.025em; font-weight: 800; text-align: center; margin: 0 auto; max-width: 1560px; height: 180px; display: flex; align-items: center; justify-content: center; }
+.q-title { font-size: 66px; line-height: 1.02; letter-spacing: -.025em; font-weight: 800; text-align: center; margin: 0 auto; max-width: 1560px; height: 180px; display: flex; align-items: center; justify-content: center; text-wrap: balance; }
 .mc .q-title { opacity: 0; transform: scale(1.03); filter: blur(14px); letter-spacing: .01em; transition: opacity .7s var(--ease-out), transform 1.2s var(--ease-out), filter .9s var(--ease-out), letter-spacing 1.4s var(--ease-out); }
 .show-title .q-title, .overview .q-title { opacity: 1; transform: none; filter: none; letter-spacing: -.025em; }
 .panels { position: absolute; left: 230px; top: 200px; display: flex; gap: 40px; }
@@ -90,6 +90,7 @@
 .panel-art { position: relative; height: 380px; flex: none; }
 .panel-text { display: flex; gap: 16px; align-items: flex-start; padding: 22px 8px 0; }
 .panel-text p { margin: 0; font-size: 32px; line-height: 1.1; font-weight: 700; letter-spacing: -.005em; }
+.panel-text p.long { font-size: 28px; } /* Q6 B: the longest answer stays inside its ring (Seed, Dec 4) */
 .ltr { flex: none; display: inline-grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; font-size: 30px; font-weight: 800; }
 .l-A .ltr { background: var(--A); color: var(--A-fg); } .l-B .ltr { background: var(--B); color: var(--B-fg); }
 .l-C .ltr { background: var(--C); color: var(--C-fg); } .l-D .ltr { background: var(--D); color: var(--D-fg); }

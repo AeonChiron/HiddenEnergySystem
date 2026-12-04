@@ -67,7 +67,7 @@ export const QUESTIONS = [
     reveal: {
       headline: 'Low carb',
       text: 'No bun. Beef, bacon and cheese have almost no carbs.',
-      callouts: ['No bun here', 'Lettuce wrap'],
+      callouts: ['Hamburger patty', 'Lettuce wrap'],
     },
   },
   {
@@ -154,7 +154,7 @@ export const QUESTIONS = [
     options: [
       { letter: 'A', text: 'It provides your brain with an alternative to sugar.', scene: 'ketoneBrain' },
       { letter: 'B', text: 'Fat gives more than twice the energy of sugar.', scene: 'fatEnergy' },
-      { letter: 'C', text: 'It helps your body use stored fat when food is scarce.', scene: 'fatReserves' },
+      { letter: 'C', text: 'It helps your body burn stored fat.', scene: 'burnFat' },
       { letter: 'D', text: 'All of the above.', all: true },
     ],
     answer: 'D',
@@ -220,7 +220,7 @@ export const QUESTIONS = [
     options: [
       { letter: 'A', text: 'The rats that ate less lived longer.', scene: 'timelineLonger' },
       { letter: 'B', text: 'All the rats aged at the same rate.', scene: 'timelinesEqual' },
-      { letter: 'C', text: 'The rats that ate less got better at mazes.', scene: 'mouseMaze' },
+      { letter: 'C', text: 'The rats that ate less became exceptionally good at solving mazes.', scene: 'mouseMaze' },
       { letter: 'D', text: 'All of the above.', all: true },
     ],
     answer: 'A',
@@ -242,7 +242,6 @@ export const QUESTIONS = [
     reveal: {
       scene: 'revealNinetyFour',
       text: '94 out of 100 people who stayed in the program needed less insulin or none.',
-      note: 'This result does not mean that all participants were cured.',
     },
   },
 ];

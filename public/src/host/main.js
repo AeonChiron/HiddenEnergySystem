@@ -684,7 +684,7 @@ export function mountHost(root, opts = {}) {
 
   function statsLine(res) {
     return res.answeredCount
-      ? `${res.correctCount} of ${res.answeredCount} got it right`
+      ? `${Math.round(100 * res.correctCount / res.answeredCount)}% got it right` // Seed (Dec 4): a percentage, not "x of y"
       : 'Nobody answered this one.';
   }
 
@@ -745,7 +745,7 @@ export function mountHost(root, opts = {}) {
       };
       requestAnimationFrame(step);
     });
-    sfx((res.guesses || []).some((g) => g.won) ? 'bonus' : 'correct', 1);
+    // Seed (Dec 4): no chime after the last question's answer lands.
     const list = el.querySelector('#guesses');
     list.innerHTML = (res.guesses || []).slice(0, 5).map((g) => `<li class="${g.won ? 'won' : ''}"><i style="--c:${g.color}"></i><span>${esc(g.name)}</span><b>${g.value}%</b>${g.won ? '<em>+$300,000</em>' : ''}</li>`).join('');
     await wait(400);

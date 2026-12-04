@@ -95,7 +95,7 @@ function gzipped(file, etag, cb) {
   });
 }
 
-const hub = new Hub({ answerSeconds: ANSWER_SECONDS });
+const hub = new Hub({ answerSeconds: ANSWER_SECONDS, practice: true /* TEMP: remove for the final cut */ });
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 8 * 1024 });
 
 wss.on('connection', (ws) => {
