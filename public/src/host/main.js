@@ -586,6 +586,7 @@ export function mountHost(root, opts = {}) {
     sfx('impact');
     sfx('round', r);
     say(`round${r}`);
+    if (r === 1) { say('round1tag'); say('round1bet'); } // name, Seed's tagline clip, then the bet line, in screen order
     await wait(7000);
   }
 
