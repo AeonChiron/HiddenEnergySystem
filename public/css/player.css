@@ -233,6 +233,18 @@ main [tabindex="-1"]:focus { outline: none; }
 .dbl { justify-self: start; min-width: 76px; min-height: 56px; border-radius: 18px; border: 0; background: var(--ochre); color: var(--ink); font-size: 26px; font-weight: 800; box-shadow: 0 4px 0 #a9761c; transition: transform .12s, box-shadow .12s, opacity .25s; -webkit-tap-highlight-color: transparent; }
 .dbl:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #a9761c; }
 .dbl:disabled { opacity: .35; box-shadow: none; }
+/* x2 rest (Seed, Dec 4): after a tap the button dims and refills left to right over 0.7 s. */
+.dbl { position: relative; overflow: hidden; touch-action: manipulation; }
+.dbl.cool { pointer-events: none; }
+.dbl.cool::after { content: ''; position: absolute; inset: 0; background: rgb(255 255 255 / .55); transform-origin: right; animation: dbl-rest .7s linear var(--cd, 0ms) both; }
+@keyframes dbl-rest { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+html, .casino, .chipbar button { touch-action: manipulation; } /* no double-tap zoom on phones */
+/* The chip flips and flashes on a double, and a gold "x2" floats up off it. */
+.chipbar.pop .casino.pop { animation: chip-double .55s var(--spring-pop); }
+@keyframes chip-double { 0% { transform: scale(.8) rotateY(0); filter: brightness(1.5); } 55% { transform: scale(1.14) rotateY(180deg); } 100% { transform: none; filter: none; } }
+.chipbar.pop .casino.pop::after { content: '\00d7 2'; position: absolute; left: 50%; top: -6px; font-size: 22px; font-weight: 800; color: var(--ochre); text-shadow: 0 2px 0 rgb(19 40 43 / .25); transform: translateX(-50%); animation: dbl-float .65s var(--ease-out) forwards; pointer-events: none; }
+@keyframes dbl-float { from { opacity: 1; transform: translate(-50%, 6px) scale(.8); } to { opacity: 0; transform: translate(-50%, -34px) scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .chipbar.pop .casino.pop, .chipbar.pop .casino.pop::after, .dbl.cool::after { animation: none; } }
 .nobet { justify-self: end; min-height: 44px; border: 0; background: none; color: var(--ink-3); font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; padding: 0 6px; }
 .nobet.sel { color: var(--ink); text-decoration: none; }
 .chipcap { margin: 0; text-align: center; min-height: 1em; }

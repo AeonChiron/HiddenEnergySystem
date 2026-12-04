@@ -12,7 +12,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 // Side: where the label sits (l, r, t = above, b = below the ring).
 const CALLOUTS = {
   acai: [[17, 58, 'b'], [43, 31, 't'], [64, 62, 'r']],
-  burger: [[44, 16, 't'], [13, 82, 'b']],
+  burger: [[40, 64, 't'], [13, 82, 'b']],
   quinoa: [[50, 28, 'r'], [22, 34, 'l'], [70, 76, 'r']],
   chicken: [[66, 30, 't'], [53, 47, 'b']],
 };
@@ -253,7 +253,7 @@ function mcHTML(q) {
           <article class="panel l-${o.letter}" data-letter="${o.letter}">
             <div class="panel-ground">${paperGround(o.letter.charCodeAt(0) + q.n)}</div>
             <div class="panel-art">${art(o.scene)}</div>
-            <div class="panel-text"><b class="ltr">${o.letter}</b><p>${esc(o.text)}</p></div>
+            <div class="panel-text"><b class="ltr">${o.letter}</b><p${o.text.length > 72 ? ' class="long"' : ''}>${esc(o.text)}</p></div>
             <i class="count"></i>
           </article>`).join('')}
       </div>
@@ -309,7 +309,7 @@ function bonusHTML(q) {
       </div>
       <div class="bonus-foot">
         <p class="reveal-body">${esc(q.reveal.text)}</p>
-        <p class="reveal-note">${esc(q.reveal.note)}</p>
+        ${q.reveal.note ? `<p class="reveal-note">${esc(q.reveal.note)}</p>` : ''}
         <ol class="guesses" id="guesses"></ol>
       </div>
     </div>`;

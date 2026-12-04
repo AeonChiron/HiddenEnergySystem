@@ -292,18 +292,28 @@ export function mountPlayer(root, opts = {}) {
     return `<div class="chipbar">
       <button class="nobet ${v === 0 ? 'sel' : ''}" data-act="nobet" aria-pressed="${v === 0}">No bet</button>
       <button class="casino ${v ? '' : 'off'}" data-act="chip" aria-label="Your bet: ${v ? money(v) : 'no bet'}" style="--n:${stack}">${'<i></i>'.repeat(Math.min(stack, 5))}<b>${v ? short(v) : '$0'}</b></button>
-      <button class="dbl" data-act="double" ${v >= top || comeback && v ? 'disabled' : ''} aria-label="Double your bet">&times;2</button>
+      <button class="dbl${dblCool() ? ' cool' : ''}" data-act="double" ${v >= top || comeback && v ? 'disabled' : ''} aria-label="Double your bet" style="--cd:-${dblCool() ? Date.now() - state.dblAt : 0}ms">&times;2</button>
     </div>
     <p class="fine chipcap">${comeback ? '' : `Up to ${short(top)} this round`}</p>`;
   }
 
+  // Seed (Dec 4): x2 rests 0.7 s after each tap so it can't be spammed; the button
+  // refills while it rests and the chip gets a little flip.
+  const DBL_REST = 700;
+  const dblCool = () => Date.now() - (state.dblAt || 0) < DBL_REST;
+
   function stepBet(dir) {
+    if (dir === 'up' && dblCool()) return;
     const ladder = state.open.bets.map((c) => c.amount);
     const i = Math.max(0, ladder.indexOf(state.bet ?? 0));
     const j = dir === 'reset' ? 0 : dir === 'chip' ? (i === 0 ? 1 : i) : Math.min(ladder.length - 1, i + 1);
     if (ladder[j] === state.bet && dir !== 'reset') return;
     state.bet = ladder[j];
     state.pop = '.casino';
+    if (dir === 'up') {
+      state.dblAt = Date.now(); state.pop = '.casino, .chipbar';
+      setTimeout(() => { if (!dblCool()) root.querySelector('.dbl')?.classList.remove('cool'); }, DBL_REST + 20);
+    }
     buzz(10); sfx('bet', j); render();
   }
 
@@ -404,7 +414,7 @@ export function mountPlayer(root, opts = {}) {
     bind();
     renderStatus();
     if (state.view === 'answer') tick();
-    if (state.pop) { root.querySelector(state.pop)?.classList.add('pop'); state.pop = null; }
+    if (state.pop) { root.querySelectorAll(state.pop).forEach((el) => el.classList.add('pop')); state.pop = null; }
     const hint = $('.hinttext', root);
     if (hint && state.hint !== shownHint) hint.classList.add('new');
     shownHint = state.hint;

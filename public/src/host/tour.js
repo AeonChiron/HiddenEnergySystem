@@ -44,7 +44,7 @@ export function mountTour(root, content, opts = {}) {
     const who = world.querySelector(`.podium .${cls} .who`);
     if (who) who.innerHTML = `<i style="--c:${c}"></i><span>${n}</span><em>$${s.toLocaleString('en-US')}</em>`;
   });
-  world.querySelectorAll('.reveal-stats').forEach((p) => (p.textContent = '5 of 8 got it right · sample numbers'));
+  world.querySelectorAll('.reveal-stats').forEach((p) => (p.textContent = '63% got it right · sample numbers'));
   const guesses = world.querySelector('#guesses');
   if (guesses) guesses.innerHTML = SAMPLE.map(([n, c], i) => `<li class="${i ? '' : 'won'}"><i style="--c:${c}"></i><span>${n}</span><b>${[95, 90, 89, 85, 76][i]}%</b>${i ? '' : '<em>+$300,000</em>'}</li>`).join('');
 
