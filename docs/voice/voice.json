@@ -1,0 +1,310 @@
+{
+"howto0": {
+"dur": 5.1,
+"text": "Three rounds of questions. Answer on your phone. The player with the most money wins."
+},
+"howto1": {
+"dur": 4.48,
+"text": "You start with $100,000. Bet on each answer."
+},
+"howto2": {
+"dur": 5.9,
+"text": "Get 3 answers right in a row, with a bet on each, and you win a $100,000 bonus."
+},
+"howto3": {
+"dur": 3.75,
+"text": "You get two hints for the whole game. Only you can see them."
+},
+"round1": {
+"dur": 6.1,
+"text": "Round one. The Hidden Sugar Challenge. Bet up to $40,000 on each answer."
+},
+"meal": {
+"dur": 6.1,
+"text": "Does this meal contain a high or low amount of carbohydrates? High carb or low carb."
+},
+"q1t": {
+"dur": 0.9,
+"text": "Acai bowl."
+},
+"q1c": {
+"dur": 1.75,
+"text": "Banana, granola and honey."
+},
+"q1r": {
+"dur": 3.85,
+"text": "High carb. Banana, granola and honey are all carbs."
+},
+"q2t": {
+"dur": 1.35,
+"text": "Bacon cheeseburger."
+},
+"q2c": {
+"dur": 1.6,
+"text": "Mayonnaise and lettuce wrap."
+},
+"q2r": {
+"dur": 4.95,
+"text": "Low carb. No bun. Beef, bacon and cheese have almost no carbs."
+},
+"q3t": {
+"dur": 1.05,
+"text": "Quinoa salad."
+},
+"q3c": {
+"dur": 2.55,
+"text": "Chickpeas, sweet potatoes and avocado."
+},
+"q3r": {
+"dur": 4.45,
+"text": "High carb. Quinoa, chickpeas and sweet potato are all starch."
+},
+"q4t": {
+"dur": 3.05,
+"text": "Garlic herb chicken with lemon cauliflower rice."
+},
+"q4r": {
+"dur": 4.05,
+"text": "Low carb. The rice is cauliflower, so it has very few carbs."
+},
+"disc1": {
+"dur": 2.35,
+"text": "Not all carbohydrates taste sweet."
+},
+"round2": {
+"dur": 5.85,
+"text": "Round two. The Energy Crisis. Bet up to $80,000 on each answer."
+},
+"q5t": {
+"dur": 2.35,
+"text": "What does insulin do after you eat?"
+},
+"q5A": {
+"dur": 4.95,
+"text": "Is it A, helps your body process sugar glucose and turn it into energy."
+},
+"q5B": {
+"dur": 2.75,
+"text": "B, prevents your body from getting energy."
+},
+"q5C": {
+"dur": 3.25,
+"text": "C, tells your stomach you've eaten enough for the day."
+},
+"q5D": {
+"dur": 1.85,
+"text": "Or D, all of the above."
+},
+"q5r": {
+"dur": 3.65,
+"text": "Insulin helps your body turn the sugar in your food into energy."
+},
+"q6t": {
+"dur": 3.0,
+"text": "What happens when your body becomes resistant to insulin?"
+},
+"q6A": {
+"dur": 3.4,
+"text": "Is it A, your body becomes allergic to sugar."
+},
+"q6B": {
+"dur": 5.35,
+"text": "B, controlling blood sugar becomes harder, increasing your risk of type 2 diabetes."
+},
+"q6C": {
+"dur": 4.45,
+"text": "C, you become immune to the consequences of eating too many donuts."
+},
+"q6D": {
+"dur": 2.0,
+"text": "Or D, all of the above."
+},
+"q6r": {
+"dur": 4.6,
+"text": "Your cells stop listening to insulin, so sugar piles up in your blood."
+},
+"q7t": {
+"dur": 2.0,
+"text": "What exactly is ketosis?"
+},
+"q7A": {
+"dur": 5.0,
+"text": "Is it A, when your body turns fat into an alternative fuel called ketones."
+},
+"q7C": {
+"dur": 2.2,
+"text": "C, a very bad flu."
+},
+"q7D": {
+"dur": 1.8,
+"text": "Or D, all of the above."
+},
+"q7r": {
+"dur": 5.0,
+"text": "With almost no sugar, your body burns fat and makes ketones, a backup fuel."
+},
+"q8t": {
+"dur": 2.0,
+"text": "Why is ketosis so valuable?"
+},
+"q8A": {
+"dur": 3.75,
+"text": "Is it A, it provides your brain with an alternative to sugar."
+},
+"q8B": {
+"dur": 3.4,
+"text": "B, fat gives more than twice the energy of sugar."
+},
+"q8C": {
+"dur": 3.0,
+"text": "C, it helps your body burn stored fat."
+},
+"q8D": {
+"dur": 1.8,
+"text": "Or D, all of the above."
+},
+"q8r": {
+"dur": 4.15,
+"text": "All three! Fat packs double the energy and feeds your brain."
+},
+"disc2": {
+"dur": 2.65,
+"text": "Your body has more than one way to power itself."
+},
+"round3": {
+"dur": 7.45,
+"text": "Round three. The Hidden Repair System. Bet up to $160,000 on each answer."
+},
+"q9t": {
+"dur": 1.45,
+"text": "What is autophagy?"
+},
+"q9A": {
+"dur": 3.6,
+"text": "Is it A, cleans out and recycles damaged parts."
+},
+"q9B": {
+"dur": 2.02,
+"text": "B, slow-cooked turkey."
+},
+"q9C": {
+"dur": 2.9,
+"text": "C, the result of only eating rice."
+},
+"q9D": {
+"dur": 1.95,
+"text": "Or D, all of the above."
+},
+"q9r": {
+"dur": 5.05,
+"text": "Your cells take apart old, broken pieces and reuse them, like recycling."
+},
+"q10t": {
+"dur": 3.75,
+"text": "Which diseases have been linked to problems with cellular recycling?"
+},
+"q10A": {
+"dur": 2.1,
+"text": "Is it A, heart disease."
+},
+"q10B": {
+"dur": 1.55,
+"text": "B, cancer."
+},
+"q10C": {
+"dur": 2.35,
+"text": "C, type 2 diabetes."
+},
+"q10D": {
+"dur": 1.85,
+"text": "Or D, all of the above."
+},
+"q10r": {
+"dur": 4.3,
+"text": "All three are linked to cells that stop cleaning up after themselves."
+},
+"q11t": {
+"dur": 2.75,
+"text": "What can activate more cellular recycling?"
+},
+"q11A": {
+"dur": 2.55,
+"text": "Is it A, eating extra protein."
+},
+"q11B": {
+"dur": 1.45,
+"text": "B, fasting."
+},
+"q11C": {
+"dur": 3.15,
+"text": "C, taking a nap after an enormous meal."
+},
+"q11D": {
+"dur": 1.8,
+"text": "Or D, all of the above."
+},
+"q11r": {
+"dur": 3.85,
+"text": "When you eat less, your cells clean up and recycle more."
+},
+"q12t": {
+"dur": 5.45,
+"text": "In the 1930s, Clive McCay fed some rats more and some less. What happened?"
+},
+"q12A": {
+"dur": 3.4,
+"text": "Is it A, the rats that ate less lived longer."
+},
+"q12B": {
+"dur": 2.9,
+"text": "B, all the rats aged at the same rate."
+},
+"q12C": {
+"dur": 4.8,
+"text": "C, the rats that ate less became exceptionally good at solving mazes."
+},
+"q12D": {
+"dur": 1.9,
+"text": "Or D, all of the above."
+},
+"q12r": {
+"dur": 5.15,
+"text": "Rats that ate less lived much longer. Less food, more cleanup."
+},
+"disc3": {
+"dur": 4.85,
+"text": "Your body doesn't just consume energy. It maintains and recycles itself."
+},
+"bonusIntro": {
+"dur": 8.8,
+"text": "Final challenge. Bonus question. Guess one number. The closest guess wins $300,000."
+},
+"q13t": {
+"dur": 9.1,
+"text": "In Dr. Sarah Hallberg's study, what percentage of insulin-treated participants who remained in the program reduced or stopped insulin after one year?"
+},
+"q13r": {
+"dur": 6.2,
+"text": "94 out of 100 people who stayed in the program needed less insulin or none."
+},
+"winners": {
+"dur": 0.85,
+"text": "The winners."
+},
+"third": {
+"dur": 1.05,
+"text": "Third place."
+},
+"second": {
+"dur": 1.3,
+"text": "Second place."
+},
+"winner": {
+"dur": 1.75,
+"text": "And the winner is"
+},
+"q7B": {
+"dur": 2.38,
+"text": "B, insulin medication."
+}
+}

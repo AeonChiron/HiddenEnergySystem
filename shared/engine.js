@@ -20,12 +20,9 @@ const BLOCKED = /(fuck|shit|bitch|cunt|nigg|fag|dick|cock|pussy|whore|slut|rape|
 
 const qByN = new Map(QUESTIONS.map((q) => [q.n, q]));
 
-// TEMP for rehearsals (Seed, Dec 4). Delete this block and the lines marked TEMP for the final cut.
-// Classroom mode only: once the first real player joins, 5 practice players quietly join too
-// (they answer as soon as every real player has), and hints never run out.
-const TEMP_PRACTICE_PLAYERS = 5;
+// TEMP for rehearsals (Seed, Dec 4). Delete this and the lines marked TEMP for the final cut.
+// Classroom mode only: hints never run out. (The practice players were removed Dec 4.)
 const TEMP_UNLIMITED_HINTS = true;
-const TEMP_PRACTICE_NAMES = ['Maya', 'Jordan', 'Liam', 'Sofia', 'Ethan', 'Ava', 'Noah', 'Zara'];
 
 function cleanName(raw) {
   let s = String(raw ?? '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim();
@@ -40,7 +37,7 @@ export class Hub {
     this.clearTimeout = opts.clearTimeout || ((t) => clearTimeout(t));
     this.random = opts.random || Math.random;
     this.answerMs = (opts.answerSeconds ?? ANSWER_SECONDS) * 1000;
-    this.practice = !!opts.practice; // TEMP: classroom rehearsal helpers (server turns them on)
+    this.practice = !!opts.practice; // TEMP: unlimited classroom hints (server turns this on)
     this.rushBots = !!opts.rushBots; // demo: once every real player has answered, bots answer at once
     this.rooms = new Map();          // code -> Room
     this.meta = new Map();           // conn -> { room, role, playerId }
@@ -222,11 +219,6 @@ export class Hub {
     this.meta.set(conn, { room: room.code, role: 'player', playerId: p.id });
     this.welcome(room, p, false);
     this.sendPlayers(room, p.id);
-    // TEMP: practice players arrive with the first real player in a classroom game.
-    if (this.practice && TEMP_PRACTICE_PLAYERS && room.mode === 'classroom' && !room.practice && ![...room.players.values()].some((x) => x.bot)) {
-      room.practice = true;
-      this.addBots(room, TEMP_PRACTICE_PLAYERS, TEMP_PRACTICE_NAMES);
-    }
   }
 
   makePlayer(room, name, bot) {
@@ -398,7 +390,7 @@ export class Hub {
     const active = this.activePlayers(room);
     if (active.length === 0) return;
     const humans = active.filter((p) => !p.bot);
-    if ((this.rushBots || room.practice /* TEMP */) && humans.length && humans.every((p) => p.answers[room.open.n])) {
+    if (this.rushBots && humans.length && humans.every((p) => p.answers[room.open.n])) {
       const q = qByN.get(room.open.n);
       active.filter((p) => p.bot && !p.answers[q.n]).forEach((p) => this.botAnswer(room, p, q));
     }

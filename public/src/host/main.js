@@ -8,7 +8,7 @@ import { buildWorld, zoneEl, HOWTO_BEATS } from './world.js';
 import { sfx, unlockAudio, setMuted, isMuted, sfxListeners } from '../sfx.js';
 import { confetti } from './confetti.js';
 import { clock } from './clock.js';
-import { playMusic, unlockMusic, musicLocked, holdMusic, muteMusic, preloadMusic, duckMusic, msToBar } from '../music.js';
+import { playMusic, unlockMusic, musicLocked, holdMusic, muteMusic, preloadMusic, duckMusic, msToBar, musicPos, preloadVoice, playVoice, voiceLeftMs, stopVoice } from '../music.js';
 import qrcode from '../../vendor/qrcode.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -29,7 +29,12 @@ export function mountHost(root, opts = {}) {
     waiters.skip = fin;
     clock.sleep(realMs).then(fin);
   });
-  const wait = (ms) => hold(ms / SPEED);
+  // Narration (Seed, Dec 4): classroom only. A timed hold never ends while the voice is
+  // still talking: it waits for the line to finish, plus a short breath.
+  const VOICE_GAP = 450;
+  const say = (id) => { if (MODE !== 'online' && SPEED === 1) playVoice(id); };
+  const voiceTail = async () => { const left = voiceLeftMs(); if (left > 0) await hold(left + VOICE_GAP); };
+  const wait = async (ms) => { await hold(ms / SPEED); await voiceTail(); };
   // How long each answer's cutscene holds on screen (Seed: about 12 seconds).
   // Answer close-ups (Seed, Nov 23): A holds 10 s, B and C 8 s. ?cut= overrides for tests.
   const CUT_FIXED = Number(params.get('cut')) || opts.cutMs || 0;
@@ -328,7 +333,9 @@ export function mountHost(root, opts = {}) {
     if (ms > 0) { btn.style.setProperty('--t', `${ms}ms`); void btn.offsetWidth; btn.classList.add('counting'); }
     return new Promise((res) => {
       waiters.next = () => { cancel(); btn.classList.remove('counting'); btn.querySelector('span').textContent = 'Next'; waiters.next = null; res(); };
-      if (ms > 0) cancel = clock.after(ms, () => waiters.next && waiters.next());
+      // Auto-advance waits for the narration to finish (Space still skips at once).
+      const fire = () => { const left = voiceLeftMs(); if (left > 0) cancel = clock.after(left + VOICE_GAP, fire); else if (waiters.next) waiters.next(); };
+      if (ms > 0) cancel = clock.after(ms, fire);
     });
   }
   // Next / Space: start, then whatever the show is waiting on. During the answer
@@ -336,13 +343,14 @@ export function mountHost(root, opts = {}) {
   function advance() {
     unlockAudio(); unlockMusic();
     if (waiters.start) return waiters.start();
-    if (waiters.next) { sfx('next'); return waiters.next(); }
-    if (waiters.skip) { sfx('next'); return waiters.skip(); }
+    if (waiters.next) { stopVoice(); sfx('next'); return waiters.next(); }
+    if (waiters.skip) { stopVoice(); sfx('next'); return waiters.skip(); }
     if (S.open && !S.results[S.open.n]) net.send({ t: 'host:close' });
   }
   $('.hud-next', root).addEventListener('click', advance);
 
   preloadMusic();
+  if (MODE !== 'online') preloadVoice();
   sfxListeners.push(duckMusic);
   // Browsers keep sound off until the first click or key press, so say so.
   if (musicLocked()) {
@@ -541,6 +549,7 @@ export function mountHost(root, opts = {}) {
       b.classList.remove('off');
       b.classList.add('on');
       stage(step, { name: 'howto', beat: i }); // the phones show this rule now, not before
+      say(`howto${i}`);
       const last = i === beats.length - 1;
       if (last) sfx('ready'); else sfx('rule', i);
       // On the bars: hold so the exit and the move end exactly on the downbeat 5 bars on.
@@ -575,6 +584,7 @@ export function mountHost(root, opts = {}) {
     await cam.fly(frameOf(`round${r}`, 0));
     sfx('impact');
     sfx('round', r);
+    say(`round${r}`);
     await wait(7000);
   }
 
@@ -622,6 +632,7 @@ export function mountHost(root, opts = {}) {
     await cam.fly(frameOf(`q${q.n}title`, 0.1));
     el.classList.add('show-title');
     sfx('title');
+    say(`q${q.n}t`);
     await wait(8000); // Seed (Nov 24): the question holds exactly 8 seconds
     // Scenes 2-5: one mini cutscene per answer, always whooshing right.
     for (const { letter: L, text } of q.options.filter((o) => !o.all)) {
@@ -632,10 +643,12 @@ export function mountHost(root, opts = {}) {
       const t0 = clock.now();
       const move = L === 'A' ? cam.ease(frameOf(`q${q.n}${L}`, 0.07), 900) : cam.whoosh(frameOf(`q${q.n}${L}`, 0.07), 620);
       setTimeout(() => panel.classList.add('in', 'play'), 180 / SPEED);
+      say(`q${q.n}${L}`);
       await move;
       // Seed (Nov 24): each option is on screen exactly 6 seconds, the camera move included.
       const holdMs = CUT_FIXED || 6000;
       await hold(Math.max(0, holdMs / SPEED - (clock.now() - t0)));
+      await voiceTail();
       panel.classList.remove('play');
     }
     // Scene 6: pull back to reveal everything, E underneath.
@@ -643,6 +656,7 @@ export function mountHost(root, opts = {}) {
     el.classList.add('overview');
     await cam.ease(frameOf(`q${q.n}`, 0.04), 1300);
     el.classList.add('all-in');
+    say(`q${q.n}D`);
     await wait(300);
   }
 
@@ -681,6 +695,7 @@ export function mountHost(root, opts = {}) {
     stats.textContent = statsLine(res);
     await cam.fly(frameOf(`r${q.n}`, 0.04), 1500);
     r.classList.add('play');
+    say(`q${q.n}r`);
   }
 
   function statsLine(res) {
@@ -698,11 +713,13 @@ export function mountHost(root, opts = {}) {
     sfx('meal');
     await wait(1400);
     el.classList.add('named');
+    say(`q${q.n}t`); say(`q${q.n}c`);
     sfx('callout');
     await wait(3100); // all three rings land first, then the High/Low choice comes in
     el.classList.add('overview');
     await cam.ease(frameOf(`q${q.n}`, 0.04), 1200);
     el.classList.add('all-in');
+    if (q.n === 1) { say('meal'); await voiceTail(); } // the question is read once, on the first meal
   }
 
   async function foodReveal(q, el, res) {
@@ -720,12 +737,14 @@ export function mountHost(root, opts = {}) {
     if (res.correctCount > 0) sfx('correct', res.correctCount / Math.max(1, res.answeredCount)); else sfx('wrong');
     await wait(1400);
     el.classList.add('callouts-on');
+    say(`q${q.n}r`);
   }
 
   async function bonusQuestionIntro(q, el) {
     await cam.fly(frameOf(`q${q.n}`, 0));
     el.classList.add('overview', 'all-in');
     sfx('title');
+    say('q13t');
     await wait(4000);
   }
 
@@ -751,6 +770,7 @@ export function mountHost(root, opts = {}) {
     list.innerHTML = (res.guesses || []).slice(0, 5).map((g) => `<li class="${g.won ? 'won' : ''}"><i style="--c:${g.color}"></i><span>${esc(g.name)}</span><b>${g.value}%</b>${g.won ? '<em>+$300,000</em>' : ''}</li>`).join('');
     await wait(400);
     el.classList.add('foot-on');
+    say('q13r');
   }
 
   async function discovery(step, r) {
@@ -759,6 +779,7 @@ export function mountHost(root, opts = {}) {
     live(`disc${r}`);
     await cam.fly(frameOf(`disc${r}`, 0));
     sfx('discovery');
+    say(`disc${r}`);
     await wait(3500);
   }
 
@@ -799,6 +820,7 @@ export function mountHost(root, opts = {}) {
     live('bonusIntro');
     await cam.fly(frameOf('bonusIntro', 0));
     sfx('bonusIntro');
+    say('bonusIntro');
     await wait(2800);
   }
 
@@ -813,6 +835,7 @@ export function mountHost(root, opts = {}) {
     playMusic('winners');
     const el = live('podium');
     await cam.fly(frameOf('podium', 0));
+    say('winners');
     const spot = el.querySelector('.spot');
     const fill = (cls, p) => {
       const who = el.querySelector(`.${cls} .who`);
@@ -830,27 +853,42 @@ export function mountHost(root, opts = {}) {
         <ul class="spot-lines">${lines(p).map((l) => `<li>${l}</li>`).join('')}</ul>
         <p class="spot-money">$<span>0</span></p>`;
       spot.className = 'spot on';
+      say({ 'Third place': 'third', 'Second place': 'second' }[place] || 'winner');
       sfx('drumroll', 1.2);
       await wait(1500);
       let k = 0;
-      for (const li of spot.querySelectorAll('li')) { li.classList.add('in'); sfx('line', k++); await wait(1300); }
+      for (const li of spot.querySelectorAll('li')) { li.classList.add('in'); sfx('line', k++); await wait(1100); }
       spot.querySelector('.spot-money').classList.add('in');
       await countUp(spot.querySelector('.spot-money span'), p.score, 1600);
-      await wait(900);
+      if (nameFirst) await wait(700);
     }
     const ranks = [[list[2], 's3', 'Third place'], [list[1], 's2', 'Second place']];
     for (const [p, cls, place] of ranks) {
       if (!p) continue;
       await spotlight(p, place, true);
-      await wait(1200);
+      await wait(900);
       spot.className = 'spot';
       await wait(500);
       el.querySelector(`.${cls}`).classList.add('up');
       sfx('place', ranks.findIndex((x) => x[1] === cls));
-      await wait(1800);
+      await wait(1500);
     }
     if (list[0]) {
       await spotlight(list[0], 'And the winner is', false);
+      // Seed (Dec 4): the name lands on the fanfare's big hit, the top of its third
+      // phrase (29.62 s into the winners track, the same hit it opens with), after a
+      // drum roll that swells right up to it. Without the music (muted, still
+      // loading, test speed) it falls back to a short roll.
+      const HIT = 29.62;
+      const pos = SPEED === 1 ? musicPos('winners') : null;
+      const lead = pos == null ? 0 : HIT - pos;
+      if (lead > 0.8 && lead < 15) {
+        const roll = Math.min(3, lead);
+        await hold((lead - roll) * 1000);
+        sfx('drumroll', roll);
+        const p2 = musicPos('winners');
+        await hold(Math.max(0, (HIT - (p2 ?? HIT - roll)) * 1000 - 15));
+      } else { sfx('drumroll', 1.2); await wait(1200); }
       spot.querySelector('.spot-name').innerHTML = `<i style="--c:${list[0].color}"></i>${esc(list[0].name)}`;
       spot.classList.add('named');
       confetti($('#confetti', root), { duration: 6000 / SPEED });

@@ -129,6 +129,7 @@ export function mountPlayer(root, opts = {}) {
         break;
       case 'hint':
         if (!state.hint) sfx('hint');
+        state.usedHint = true;
         state.hint = m.text;
         if (state.me) state.me.hintsLeft = m.hintsLeft;
         break;
@@ -334,6 +335,12 @@ export function mountPlayer(root, opts = {}) {
     if (state.selected == null) return 'Pick one';
     if (needsBet() && state.bet == null) return 'Choose a bet';
     return state.bet ? `Lock in ${short(state.bet)}` : 'Lock in';
+  }
+
+  // Seed (Dec 4): from halfway through (question 7 on), a player who hasn't used a
+  // hint yet gets a reminder button as soon as the question opens.
+  function remindHint(q) {
+    return !!(q && q.n >= 7 && q.hasHint && !state.usedHint && !state.hint && state.me?.hintsLeft > 0 && state.locked == null);
   }
 
   function useHint() {
@@ -548,7 +555,7 @@ export function mountPlayer(root, opts = {}) {
 
   // The same four rules as the big screen's how-to, in the same order.
   const RULES = [
-    '<b>Three rounds</b> of questions. Answer on your phone. Most money wins.',
+    '<b>Three rounds</b> of questions. Answer on your phone. The player with the most money wins.',
     'You start with <b>$100,000</b>. Bet on each answer: tap <b>&times;2</b> to double your chip.',
     'Get 3 right in a row, with a bet on each: <b>$100,000 bonus</b>.',
     '<b>2 hints</b> for the whole game. Only you see them.',
@@ -646,6 +653,7 @@ export function mountPlayer(root, opts = {}) {
           ${chipBar(o)}
         </div>` : ''}
         ${q.hasHint && !state.hint && state.me.hintsLeft > 0 ? `<p class="hint-tip" aria-live="polite">Stuck? You have ${state.me.hintsLeft === 1 ? "a hint" : "2 hints"} left.</p>` : ""}
+        ${remindHint(q) ? `<button class="hint-remind" data-act="hint-remind">${ICON.bulb}<span>Halfway there and no hint used yet. <b>Tap for a hint</b></span></button>` : ''}
         <div class="actions">
           ${hintBtn}
           <button class="btn primary lockin" data-act="lock" ${(state.selected == null || (needsBet() && state.bet == null)) && q.kind !== 'number' ? 'disabled' : ''}>${ICON.lock}<span>${lockLabel()}</span></button>
@@ -696,6 +704,7 @@ export function mountPlayer(root, opts = {}) {
     root.querySelectorAll('[data-act="double"], [data-act="chip"], [data-act="nobet"]').forEach((btn) => btn.addEventListener('click', () => stepBet(btn.dataset.act === 'double' ? 'up' : btn.dataset.act === 'nobet' ? 'reset' : 'chip')));
     const hint = $('[data-act="hint"]', root);
     if (hint) hint.addEventListener('click', useHint);
+    $('[data-act="hint-remind"]', root)?.addEventListener('click', useHint);
     const leave = $('[data-act="leave"]', root);
     if (leave) leave.addEventListener('click', () => {
       if (!confirm('Leave the game? Your money will be lost.')) return;
@@ -728,7 +737,7 @@ export function mountPlayer(root, opts = {}) {
     // Last 7 seconds on any question; from the second half of the game, earlier
     // (12 s left) if they haven't used a single hint yet.
     const q = state.open.question, hb = $('[data-act="hint"]', root);
-    const late = q.n >= 7 && state.me?.hintsLeft >= 2;
+    const late = remindHint(q);
     const nudge = hb && !hb.disabled && state.locked == null && left > 0 && left <= (late ? 12000 : 7000);
     if (nudge && nudgedOn !== q.n) { nudgedOn = q.n; buzz([12, 60, 12]); }
     if (hb) hb.classList.toggle('nudge', !!nudge);
