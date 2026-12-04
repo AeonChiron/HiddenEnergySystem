@@ -105,7 +105,7 @@ export const QUESTIONS = [
     prompt: 'What does insulin do after you eat?',
     options: [
       { letter: 'A', text: 'Helps your body process sugar (glucose) and turn it into energy.', scene: 'sugarIntoCells' },
-      { letter: 'B', text: 'Blocks your body from getting energy.', scene: 'sugarBarrier' },
+      { letter: 'B', text: 'Prevents your body from getting energy.', scene: 'sugarBarrier' },
       { letter: 'C', text: "Tells your stomach you've eaten enough for the day.", scene: 'stomachFull' },
       { letter: 'D', text: 'All of the above.', all: true },
     ],
@@ -120,7 +120,7 @@ export const QUESTIONS = [
     n: 6, round: 2, kind: 'mc',
     prompt: 'What happens when your body becomes resistant to insulin?',
     options: [
-      { letter: 'A', text: 'Your pancreas immediately stops making any insulin.', scene: 'pancreasStops' },
+      { letter: 'A', text: 'Your body becomes allergic to sugar.', scene: 'sugarAllergy' },
       { letter: 'B', text: 'Controlling blood sugar becomes harder, increasing your risk of type 2 diabetes.', scene: 'sugarPileUp' },
       { letter: 'C', text: 'You become immune to the consequences of eating too many donuts.', scene: 'donutShield' },
       { letter: 'D', text: 'All of the above.', all: true },
@@ -137,7 +137,7 @@ export const QUESTIONS = [
     prompt: 'What exactly is ketosis?',
     options: [
       { letter: 'A', text: 'When your body turns fat into an alternative fuel called ketones.', scene: 'fatToKetones' },
-      { letter: 'B', text: 'When your body runs out of energy.', scene: 'emptyBattery' },
+      { letter: 'B', text: 'A broken nose.', scene: 'brokenNose' },
       { letter: 'C', text: 'A very bad flu.', scene: 'butterScale' },
       { letter: 'D', text: 'All of the above.', all: true },
     ],
@@ -153,7 +153,7 @@ export const QUESTIONS = [
     prompt: 'Why is ketosis so valuable?',
     options: [
       { letter: 'A', text: 'It provides your brain with an alternative to sugar.', scene: 'ketoneBrain' },
-      { letter: 'B', text: 'It can reduce hunger and help you go longer between meals.', scene: 'hungerMeter' },
+      { letter: 'B', text: 'Fat gives more than twice the energy of sugar.', scene: 'fatEnergy' },
       { letter: 'C', text: 'It helps your body use stored fat when food is scarce.', scene: 'fatReserves' },
       { letter: 'D', text: 'All of the above.', all: true },
     ],
@@ -161,7 +161,7 @@ export const QUESTIONS = [
     hint: 'More than one answer can be right.',
     reveal: {
       scene: 'revealAllKetosis',
-      text: 'All three! Ketones feed your brain, keep you full, and burn stored fat.',
+      text: 'All three! Fat packs double the energy and feeds your brain.',
     },
   },
 
@@ -170,12 +170,12 @@ export const QUESTIONS = [
     n: 9, round: 3, kind: 'mc',
     prompt: 'What is autophagy?',
     options: [
-      { letter: 'A', text: 'The creation of new cells.', scene: 'cellDivide' },
-      { letter: 'B', text: 'The detoxifying and recycling of damaged cell components.', scene: 'autophagosome' },
-      { letter: 'C', text: "Your body eating its own cells because it's hungry.", scene: 'hungryCell' },
+      { letter: 'A', text: 'Cleans out and recycles damaged parts.', scene: 'autophagosome' },
+      { letter: 'B', text: 'Slow-cooked turkey.', scene: 'slowTurkey' },
+      { letter: 'C', text: 'The result of only eating rice.', scene: 'onlyRice' },
       { letter: 'D', text: 'All of the above.', all: true },
     ],
-    answer: 'B',
+    answer: 'A',
     hint: 'Think recycling: old, broken parts get taken apart and reused.',
     reveal: {
       scene: 'revealAutophagy',
@@ -186,7 +186,7 @@ export const QUESTIONS = [
     n: 10, round: 3, kind: 'mc', serious: true,
     prompt: 'Which diseases have been linked to problems with cellular recycling?',
     options: [
-      { letter: 'A', text: "Alzheimer's disease.", scene: 'brainPlaques' },
+      { letter: 'A', text: 'Heart disease.', scene: 'heartDisease' },
       { letter: 'B', text: 'Cancer.', scene: 'abnormalCells' },
       { letter: 'C', text: 'Type 2 diabetes.', scene: 'glucoseCells' },
       { letter: 'D', text: 'All of the above.', all: true },
@@ -216,19 +216,18 @@ export const QUESTIONS = [
   },
   {
     n: 12, round: 3, kind: 'mc',
-    prompt: 'What happened when scientists genetically increased autophagy in mice?',
+    prompt: 'In the 1930s, Clive McCay fed some rats more and some less. What happened?',
     options: [
-      { letter: 'A', text: 'They lived longer.', scene: 'timelineLonger' },
-      { letter: 'B', text: 'They aged at the same rate.', scene: 'timelinesEqual' },
-      { letter: 'C', text: 'They became exceptionally good at solving mazes.', scene: 'mouseMaze' },
+      { letter: 'A', text: 'The rats that ate less lived longer.', scene: 'timelineLonger' },
+      { letter: 'B', text: 'All the rats aged at the same rate.', scene: 'timelinesEqual' },
+      { letter: 'C', text: 'The rats that ate less got better at mazes.', scene: 'mouseMaze' },
       { letter: 'D', text: 'All of the above.', all: true },
     ],
     answer: 'A',
-    hint: 'Better cell cleanup kept the mice younger for longer.',
+    hint: 'Less food means more cell cleanup.',
     reveal: {
       scene: 'revealLifespan',
-      text: 'The mice lived longer. Scientists are still checking if it works for people.',
-      note: 'This was a study in mice. It does not prove that people would live longer.',
+      text: 'Rats that ate less lived much longer. Less food, more cleanup.',
     },
   },
 

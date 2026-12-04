@@ -206,7 +206,7 @@ test('bonus: a perfect tie pays everyone tied', () => {
 test('a phone that reloads rejoins with the same score', () => {
   const { hub, host, players, code, clock } = setup(1);
   hub.handle(host, { t: 'host:open', n: 9 });
-  hub.handle(players[0], { t: 'answer', n: 9, value: 'B', bet: 20_000 });
+  hub.handle(players[0], { t: 'answer', n: 9, value: 'A', bet: 20_000 });
   clock.advance(1000);
   const token = players[0].last('joined').token;
   hub.drop(players[0]);
