@@ -550,6 +550,7 @@ export function mountHost(root, opts = {}) {
       b.classList.add('on');
       stage(step, { name: 'howto', beat: i }); // the phones show this rule now, not before
       say(`howto${i}`);
+      if (i === 1) say('howto1x2'); // Seed's separate recording of "Tap ×2 to double your bet."
       const last = i === beats.length - 1;
       if (last) sfx('ready'); else sfx('rule', i);
       // On the bars: hold so the exit and the move end exactly on the downbeat 5 bars on.
