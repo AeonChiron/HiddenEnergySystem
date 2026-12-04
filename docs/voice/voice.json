@@ -16,8 +16,8 @@
 "text": "You get two hints for the whole game. Only you can see them."
 },
 "round1": {
-"dur": 6.1,
-"text": "Round one. The Hidden Sugar Challenge. Bet up to $40,000 on each answer."
+"dur": 2.98,
+"text": "Round one. The Hidden Sugar Challenge."
 },
 "meal": {
 "dur": 6.1,
@@ -310,5 +310,13 @@
 "howto1x2": {
 "dur": 2.12,
 "text": "Tap x2 to double your bet."
+},
+"round1tag": {
+"dur": 1.46,
+"text": "Think you know what's in your food?"
+},
+"round1bet": {
+"dur": 3.11,
+"text": "Bet up to $40,000 on each answer."
 }
 }
