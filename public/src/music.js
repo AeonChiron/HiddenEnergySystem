@@ -283,6 +283,7 @@ export function msToBar(slot, minMs = 0, every = 4) {
 // after it. The music dips gently under the voice. Pause and Mute cover it too,
 // since it runs on the same audio clock and output.
 const VOICE_GAP = 0.15;
+const VOICE_DUCK = 0.5; // music level under narration (Seed Dec 4: a bit quieter than 0.62 so the voice is clear)
 const vbase = () => (base() || '').replace(/music\/$/, 'voice/');
 const vbytes = {}, vbufs = {};
 let vlist = null, vEnd = 0;
@@ -323,8 +324,8 @@ export function playVoice(id) {
     const g = duck.gain;
     g.cancelScheduledValues(at - 0.2);
     g.setValueAtTime(g.value, Math.max(ctx.currentTime, at - 0.2));
-    g.linearRampToValueAtTime(0.62, at);
-    g.setValueAtTime(0.62, vEnd);
+    g.linearRampToValueAtTime(VOICE_DUCK, at);
+    g.setValueAtTime(VOICE_DUCK, vEnd);
     g.linearRampToValueAtTime(1, vEnd + 0.6);
   });
 }
